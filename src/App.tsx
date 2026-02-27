@@ -1,13 +1,27 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Wheel } from "react-custom-roulette";
 import { TaskFetch } from "./TaskFetch";
 import { Task } from "./tasks";
 import "./App.css";
 
+const generateUniqueColors = (count: number): string[] => {
+  const colors = new Set<string>();
+
+  while (colors.size < count) {
+    const hue = Math.floor(Math.random() * 360);
+    const saturation = 60 + Math.floor(Math.random() * 20);
+    const lightness = 45 + Math.floor(Math.random() * 20);
+    colors.add(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
+  }
+
+  return Array.from(colors);
+};
+
 function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [error, setError] = useState<string>("");
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [backgroundColors, setBackgroundColors] = useState<string[]>([]);
 
   const handleTasksFetched = useCallback((fetchedTasks: Task[]) => {
     console.log("Tasks received in App:", fetchedTasks);
@@ -36,6 +50,14 @@ function App() {
       return tasks.map((task) => ({ option: formatText(task.name) }));
     }
     return [{ option: "Loading tasks..." }];
+  }, [tasks]);
+
+  useEffect(() => {
+    if (tasks.length > 0) {
+      setBackgroundColors(generateUniqueColors(tasks.length));
+    } else {
+      setBackgroundColors([]);
+    }
   }, [tasks]);
 
   const [mustSpin, setMustSpin] = useState(false);
@@ -73,7 +95,9 @@ function App() {
           data={data}
           textDistance={65}
           spinDuration={0.6}
-          backgroundColors={['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2']}
+          backgroundColors={
+            backgroundColors.length > 0 ? backgroundColors : ["#FF6B6B"]
+          }
           textColors={['#FFFFFF']}
           fontSize={13}
           outerBorderColor="#34495e"
